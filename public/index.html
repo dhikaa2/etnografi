@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Informasi Rumah Adat Papua Barat Daya</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- AlpineJS -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <!-- Leaflet Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            papua: {
+              clay: '#8B4513',
+              forest: '#2D5016',
+              gold: '#D4A017',
+              dark: '#0F172A',
+              cardDark: '#1E293B'
+            }
+          },
+          fontFamily: {
+            sans: ['Outfit', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    [x-cloak] { display: none !important; }
+    .glass {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .dark .glass {
+      background: rgba(15, 23, 42, 0.7);
+    }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900 dark:bg-papua-dark dark:text-gray-100 transition-colors duration-300 font-sans" 
+      x-data="app()" x-init="initData()">
+
+  <!-- NAVBAR -->
+  <nav class="fixed w-full z-50 transition-all duration-300 glass border-b border-gray-200/50 dark:border-gray-800/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🏠</span>
+          <span class="font-bold text-xl tracking-tight bg-gradient-to-r from-papua-clay to-papua-gold bg-clip-text text-transparent">
+            Rumah Adat PBD
+          </span>
+        </div>
+        <div class="hidden md:flex items-center space-x-6">
+          <button @click="view = 'home'" :class="view === 'home' ? 'text-papua-gold font-semibold' : 'text-gray-600 dark:text-gray-300 hover:text-papua-gold'" class="transition">Beranda</button>
+          <button @click="view = 'rumah-adat'" :class="view === 'rumah-adat' ? 'text-papua-gold font-semibold' : 'text-gray-600 dark:text-gray-300 hover:text-papua-gold'" class="transition">Rumah Adat</button>
+          <button @click="view = 'peta'" :class="view === 'peta' ? 'text-papua-gold font-semibold' : 'text-gray-600 dark:text-gray-300 hover:text-papua-gold'" class="transition">Peta Asal</button>
+          <button @click="view = 'budaya'" :class="view === 'budaya' ? 'text-papua-gold font-semibold' : 'text-gray-600 dark:text-gray-300 hover:text-papua-gold'" class="transition">Budaya & Suku</button>
+          <button @click="view = 'kontak'" :class="view === 'kontak' ? 'text-papua-gold font-semibold' : 'text-gray-600 dark:text-gray-300 hover:text-papua-gold'" class="transition">Kontak</button>
+          <button @click="goAdmin()" class="ml-2 px-4 py-1.5 rounded-full border border-papua-gold text-papua-gold text-sm font-semibold hover:bg-papua-gold hover:text-papua-dark transition">⚙️ Admin</button>
+          
+          <!-- Dark Mode Toggle -->
+          <button @click="toggleDarkMode()" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 transition">
+            <template x-if="darkMode">
+              <span>☀️</span>
+            </template>
+            <template x-if="!darkMode">
+              <span>🌙</span>
+            </template>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- CONTENT CONTAINER -->
+  <div class="pt-16 min-h-screen">
+    
+    <!-- VIEW: HOME -->
+    <div x-show="view === 'home'" x-cloak class="animate-fadeIn">
+      <!-- Hero Section -->
+      <div class="relative bg-cover bg-center text-white py-32 px-4 text-center overflow-hidden" style="background-image: url('/images/hero-bg.jpg');">
+        <div class="absolute inset-0 bg-black/50 z-0"></div>
+        <div class="relative z-10 max-w-4xl mx-auto">
+          <h1 class="text-4xl md:text-6xl font-bold mb-4 tracking-tight">Pesona Arsitektur Tradisional Papua Barat Daya</h1>
+          <p class="text-lg md:text-xl text-gray-200 mb-8 max-w-2xl mx-auto">Jelajahi keindahan, filosofi, dan sejarah rumah adat suku asli yang tersebar di seluruh penjuru Provinsi Papua Barat Daya, dari pesisir Raja Ampat hingga dataran tinggi Maybrat.</p>
+          <button @click="view = 'rumah-adat'" class="bg-papua-gold text-papua-dark px-8 py-3 rounded-full font-semibold hover:bg-yellow-500 transition shadow-lg">
+            Mulai Jelajah 🏠
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats Section -->
+      <div class="max-w-7xl mx-auto px-4 py-16 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+        <div class="p-6 rounded-2xl bg-white dark:bg-papua-cardDark shadow-xl border border-gray-100 dark:border-gray-800">
+          <h3 class="text-4xl font-bold text-papua-clay dark:text-papua-gold" x-text="rumahAdat.length">0</h3>
+          <p class="text-gray-500 dark:text-gray-400 mt-2">Rumah Adat</p>
+        </div>
+        <div class="p-6 rounded-2xl bg-white dark:bg-papua-cardDark shadow-xl border border-gray-100 dark:border-gray-800">
+          <h3 class="text-4xl font-bold text-papua-clay dark:text-papua-gold" x-text="tribes.length">0</h3>
+          <p class="text-gray-500 dark:text-gray-400 mt-2">Suku Terdata</p>
+        </div>
+        <div class="p-6 rounded-2xl bg-white dark:bg-papua-cardDark shadow-xl border border-gray-100 dark:border-gray-800">
+          <h3 class="text-4xl font-bold text-papua-clay dark:text-papua-gold">6</h3>
+          <p class="text-gray-500 dark:text-gray-400 mt-2">Kabupaten/Kota</p>
+        </div>
+        <div class="p-6 rounded-2xl bg-white dark:bg-papua-cardDark shadow-xl border border-gray-100 dark:border-gray-800">
+          <h3 class="text-4xl font-bold text-papua-clay dark:text-papua-gold" x-text="articles.length">0</h3>
+          <p class="text-gray-500 dark:text-gray-400 mt-2">Artikel Budaya</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW: RUMAH ADAT -->
+    <div x-show="view === 'rumah-adat'" x-cloak class="max-w-7xl mx-auto px-4 py-12">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl font-bold">Daftar Rumah Adat</h2>
+        <p class="text-gray-500 dark:text-gray-400">Warisan arsitektur luhur Papua Barat Daya</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <template x-for="rumah in rumahAdat" :key="rumah.id">
+          <div class="bg-white dark:bg-papua-cardDark rounded-2xl overflow-hidden shadow-lg border border-gray-100 dark:border-gray-800 hover:scale-105 transition duration-300">
+            <img :src="rumah.cover_image || 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=600&q=80'" alt="Cover" class="w-full h-48 object-cover">
+            <div class="p-6">
+              <span class="text-xs bg-papua-gold/20 text-papua-gold px-3 py-1 rounded-full font-medium" x-text="rumah.tribe"></span>
+              <h3 class="text-xl font-semibold mt-3 mb-2" x-text="rumah.name"></h3>
+              <p class="text-sm text-gray-500 dark:text-gray-400 mb-4" x-text="rumah.location"></p>
+              <button @click="selectedRumah = rumah" class="w-full bg-papua-clay text-white py-2 rounded-xl hover:bg-amber-950 transition">
+                Detail & Filosofi
+              </button>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <!-- VIEW: PETA -->
+    <div x-show="view === 'peta'" x-cloak class="max-w-7xl mx-auto px-4 py-12" x-init="initMap()">
+      <div class="text-center mb-8">
+        <h2 class="text-3xl font-bold">Peta Asal Rumah Adat</h2>
+        <p class="text-gray-500 dark:text-gray-400">Lokasi asal rumah-rumah adat tradisional di seluruh Provinsi Papua Barat Daya</p>
+      </div>
+      <div id="map" class="w-full h-[500px] rounded-3xl shadow-xl z-10 border border-gray-200 dark:border-gray-800"></div>
+    </div>
+
+    <!-- VIEW: BUDAYA & SUKU -->
+    <div x-show="view === 'budaya'" x-cloak class="max-w-7xl mx-auto px-4 py-12">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl font-bold">Budaya & Suku Papua Barat Daya</h2>
+        <p class="text-gray-500 dark:text-gray-400">Eksplorasi adat, tradisi, dan kekerabatan suku lokal</p>
+      </div>
+      <div class="grid md:grid-cols-2 gap-8">
+        <template x-for="tribe in tribes" :key="tribe.id">
+          <div class="p-6 bg-white dark:bg-papua-cardDark rounded-2xl shadow border border-gray-100 dark:border-gray-800">
+            <h3 class="text-xl font-bold mb-2 text-papua-clay dark:text-papua-gold" x-text="tribe.name"></h3>
+            <p class="text-gray-600 dark:text-gray-300" x-text="tribe.description"></p>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <!-- VIEW: KONTAK -->
+    <div x-show="view === 'kontak'" x-cloak class="max-w-4xl mx-auto px-4 py-12">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl font-bold">Hubungi Kami</h2>
+        <p class="text-gray-500 dark:text-gray-400">Hubungi tim pengembang untuk pertanyaan atau kontribusi budaya</p>
+      </div>
+      <form @submit.prevent="submitMessage()" class="bg-white dark:bg-papua-cardDark p-8 rounded-3xl shadow-xl border border-gray-100 dark:border-gray-800 space-y-6">
+        <div>
+          <label class="block text-sm font-semibold mb-2">Nama Lengkap</label>
+          <input x-model="form.name" type="text" class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-700 bg-transparent" placeholder="Masukkan nama Anda" required>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-2">Alamat Email</label>
+          <input x-model="form.email" type="email" class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-700 bg-transparent" placeholder="Masukkan email Anda" required>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-2">Pesan</label>
+          <textarea x-model="form.message" class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-700 bg-transparent h-32" placeholder="Tuliskan pesan atau kontribusi data di sini..." required></textarea>
+        </div>
+        <button type="submit" class="w-full bg-papua-gold text-papua-dark font-bold py-3 rounded-xl hover:bg-yellow-500 transition shadow">
+          Kirim Pesan ✉️
+        </button>
+      </form>
+    </div>
+
+    <!-- VIEW: ADMIN -->
+    <div x-show="view === 'admin'" x-cloak class="max-w-5xl mx-auto px-4 py-12">
+
+      <!-- Login Admin -->
+      <div x-show="!adminLoggedIn">
+        <div class="max-w-sm mx-auto bg-white dark:bg-papua-cardDark rounded-3xl shadow-2xl p-8 border border-gray-100 dark:border-gray-800">
+          <div class="text-center mb-6">
+            <span class="text-4xl">⚙️</span>
+            <h2 class="text-2xl font-bold mt-2">Login Admin</h2>
+            <p class="text-sm text-gray-500 dark:text-gray-400">Akses panel kelola pesan kontak</p>
+          </div>
+          <div class="space-y-4">
+            <input x-model="adminForm.username" type="text" placeholder="Username" class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-700 bg-transparent">
+            <input x-model="adminForm.password" type="password" placeholder="Password" class="w-full p-3 rounded-xl border border-gray-300 dark:border-gray-700 bg-transparent">
+            <button @click="loginAdmin()" class="w-full bg-papua-clay text-white font-bold py-3 rounded-xl hover:bg-amber-900 transition">Masuk</button>
+            <p x-show="adminError" class="text-red-500 text-sm text-center" x-text="adminError"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Admin -->
+      <div x-show="adminLoggedIn">
+        <div class="flex items-center justify-between mb-8">
+          <div>
+            <h2 class="text-3xl font-bold">Panel Admin</h2>
+            <p class="text-gray-500 dark:text-gray-400">Kelola pesan masuk dari pengunjung</p>
+          </div>
+          <button @click="adminLoggedIn = false; adminMessages = []" class="px-4 py-2 rounded-xl border border-red-400 text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 text-sm transition">Keluar</button>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
+          <div class="p-5 bg-white dark:bg-papua-cardDark rounded-2xl shadow border border-gray-100 dark:border-gray-800 text-center">
+            <p class="text-3xl font-bold text-papua-clay dark:text-papua-gold" x-text="adminMessages.length">0</p>
+            <p class="text-sm text-gray-500 mt-1">Total Pesan</p>
+          </div>
+          <div class="p-5 bg-white dark:bg-papua-cardDark rounded-2xl shadow border border-gray-100 dark:border-gray-800 text-center">
+            <p class="text-3xl font-bold text-green-500" x-text="adminMessages.filter(m => m.is_read).length">0</p>
+            <p class="text-sm text-gray-500 mt-1">Sudah Dibaca</p>
+          </div>
+          <div class="p-5 bg-white dark:bg-papua-cardDark rounded-2xl shadow border border-gray-100 dark:border-gray-800 text-center">
+            <p class="text-3xl font-bold text-amber-500" x-text="adminMessages.filter(m => !m.is_read).length">0</p>
+            <p class="text-sm text-gray-500 mt-1">Belum Dibaca</p>
+          </div>
+        </div>
+
+        <!-- Tabel Pesan -->
+        <div class="bg-white dark:bg-papua-cardDark rounded-2xl shadow border border-gray-100 dark:border-gray-800 overflow-hidden">
+          <div class="p-4 border-b border-gray-100 dark:border-gray-800 font-semibold">📬 Daftar Pesan Masuk</div>
+          <div x-show="adminMessages.length === 0" class="p-8 text-center text-gray-400">Belum ada pesan masuk.</div>
+          <div class="divide-y divide-gray-100 dark:divide-gray-800">
+            <template x-for="(msg, i) in adminMessages" :key="i">
+              <div class="p-4 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition" :class="!msg.is_read ? 'border-l-4 border-papua-gold' : ''">
+                <div class="flex items-start justify-between gap-4">
+                  <div class="flex-1">
+                    <div class="flex items-center gap-2 mb-1">
+                      <span class="font-semibold" x-text="msg.name"></span>
+                      <span x-show="!msg.is_read" class="text-xs bg-papua-gold/20 text-papua-gold px-2 py-0.5 rounded-full">Baru</span>
+                    </div>
+                    <p class="text-xs text-gray-400 mb-2" x-text="msg.email"></p>
+                    <p class="text-sm text-gray-600 dark:text-gray-300" x-text="msg.message"></p>
+                    <p class="text-xs text-gray-400 mt-2" x-text="msg.created_at || 'Baru saja'"></p>
+                  </div>
+                  <div class="flex flex-col gap-2 shrink-0">
+                    <button @click="markRead(i)" x-show="!msg.is_read" class="text-xs bg-green-500 text-white px-3 py-1 rounded-lg hover:bg-green-600 transition">✓ Baca</button>
+                    <button @click="deleteMsg(i)" class="text-xs bg-red-500 text-white px-3 py-1 rounded-lg hover:bg-red-600 transition">🗑 Hapus</button>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DETAIL MODAL -->
+  <div x-show="selectedRumah" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" x-cloak>
+    <div class="bg-white dark:bg-papua-dark rounded-3xl max-w-3xl w-full max-h-[85vh] overflow-y-auto shadow-2xl border border-gray-100 dark:border-gray-800" @click.outside="selectedRumah = null">
+      <div class="relative">
+        <img :src="selectedRumah?.cover_image" class="w-full h-64 object-cover rounded-t-3xl">
+        <button @click="selectedRumah = null" class="absolute top-4 right-4 p-2 bg-black/50 hover:bg-black/70 text-white rounded-full text-xl">✕</button>
+      </div>
+      <div class="p-8 space-y-6">
+        <div>
+          <span class="text-xs bg-papua-gold/20 text-papua-gold px-3 py-1 rounded-full font-medium" x-text="selectedRumah?.tribe"></span>
+          <h2 class="text-3xl font-bold mt-2" x-text="selectedRumah?.name"></h2>
+          <p class="text-sm text-gray-500 dark:text-gray-400 mt-1" x-text="selectedRumah?.location"></p>
+        </div>
+        <div>
+          <h4 class="font-bold border-b border-gray-200 dark:border-gray-800 pb-2 mb-2 text-papua-clay dark:text-papua-gold">Penjelasan</h4>
+          <p class="text-sm leading-relaxed" x-text="selectedRumah?.history"></p>
+        </div>
+        <div>
+          <h4 class="font-bold border-b border-gray-200 dark:border-gray-800 pb-2 mb-2 text-papua-clay dark:text-papua-gold">Filosofi Bangunan</h4>
+          <p class="text-sm leading-relaxed" x-text="selectedRumah?.philosophy"></p>
+        </div>
+        <div>
+          <h4 class="font-bold border-b border-gray-200 dark:border-gray-800 pb-2 mb-2 text-papua-clay dark:text-papua-gold">Arsitektur & Material</h4>
+          <p class="text-sm leading-relaxed" x-text="selectedRumah?.architecture + '. Material: ' + selectedRumah?.building_materials"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function app() {
+      return {
+        view: 'home',
+        darkMode: localStorage.getItem('dark') === 'true',
+        rumahAdat: [],
+        tribes: [],
+        articles: [],
+        faqs: [],
+        selectedRumah: null,
+        map: null,
+        form: { name: '', email: '', message: '' },
+        // Admin state
+        adminLoggedIn: false,
+        adminForm: { username: '', password: '' },
+        adminError: '',
+        adminMessages: [],
+
+        toggleDarkMode() {
+          this.darkMode = !this.darkMode;
+          localStorage.setItem('dark', this.darkMode);
+          if (this.darkMode) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        },
+
+        goAdmin() {
+          this.view = 'admin';
+          if (this.adminLoggedIn) this.loadMessages();
+        },
+
+        loginAdmin() {
+          if (this.adminForm.username === 'admin' && this.adminForm.password === 'admin123') {
+            this.adminLoggedIn = true;
+            this.adminError = '';
+            this.loadMessages();
+          } else {
+            this.adminError = 'Username atau password salah!';
+          }
+        },
+
+        async loadMessages() {
+          try {
+            const res = await fetch('/api/contacts/list').then(r => r.json());
+            if (res.success) this.adminMessages = res.data;
+          } catch(e) {
+            this.adminMessages = [];
+          }
+        },
+
+        markRead(i) {
+          this.adminMessages[i].is_read = true;
+        },
+
+        deleteMsg(i) {
+          this.adminMessages.splice(i, 1);
+        },
+
+        async initData() {
+          if (this.darkMode) document.documentElement.classList.add('dark');
+          try {
+            const resRumah = await fetch('/api/rumah-adat').then(r => r.json());
+            const resTribes = await fetch('/api/tribes').then(r => r.json());
+            const resArticles = await fetch('/api/articles').then(r => r.json());
+            const resFaqs = await fetch('/api/faqs').then(r => r.json());
+
+            if (resRumah.success) this.rumahAdat = resRumah.data;
+            if (resTribes.success) this.tribes = resTribes.data;
+            if (resArticles.success) this.articles = resArticles.data;
+            if (resFaqs.success) this.faqs = resFaqs.data;
+          } catch (e) {
+            console.error('Error fetching data:', e);
+          }
+        },
+
+        initMap() {
+          setTimeout(() => {
+            if (!this.map) {
+              this.map = L.map('map', { zoomControl: true }).setView([-1.0, 132.5], 7);
+              L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors',
+                maxZoom: 18
+              }).addTo(this.map);
+
+              // Custom icon
+              const icon = L.divIcon({
+                className: '',
+                html: '<div style="background:#8B4513;width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #D4A017;"></div>',
+                iconSize: [28, 28],
+                iconAnchor: [14, 28]
+              });
+
+              this.rumahAdat.forEach(r => {
+                if (r.latitude && r.longitude) {
+                  L.marker([r.latitude, r.longitude], { icon }).addTo(this.map)
+                    .bindPopup(`
+                      <div style="font-family:sans-serif;padding:4px;min-width:160px">
+                        <b style="color:#8B4513">${r.name}</b><br>
+                        <span style="font-size:11px;color:#666">${r.regency}</span><br>
+                        <span style="font-size:11px;color:#888">${r.tribe}</span>
+                      </div>
+                    `);
+                }
+              });
+            } else {
+              this.map.invalidateSize();
+            }
+          }, 400);
+        },
+
+        async submitMessage() {
+          try {
+            const res = await fetch('/api/contacts', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(this.form)
+            }).then(r => r.json());
+            alert(res.message);
+            this.form = { name: '', email: '', message: '' };
+          } catch (e) {
+            alert('Gagal mengirim pesan.');
+          }
+        }
+      }
+    }
+
+    window.addEventListener('show-detail', (e) => {
+      const appEl = document.querySelector('[x-data="app()"]');
+      if (appEl && appEl.__x_data_stack) {
+        const data = appEl.__x_data_stack[0];
+        const rumah = data.rumahAdat.find(r => r.id === e.detail);
+        if (rumah) data.selectedRumah = rumah;
+      }
+    });
+  </script>
+</body>
+</html>
